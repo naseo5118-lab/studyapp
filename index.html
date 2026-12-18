@@ -2,12 +2,20 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>공부 수첩</title>
   <!-- 홈 화면에 추가했을 때 보이는 이름과 색 -->
   <meta name="apple-mobile-web-app-title" content="공부 수첩">
   <meta name="application-name" content="공부 수첩">
-  <meta name="theme-color" content="#1a5c2e">
+  <meta name="theme-color" content="#1e2f5e">
+  <!-- 홈 화면에서 열면 주소창 없이 전체 화면으로 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- 홈 화면 아이콘: 남색 바탕에 흰 책 -->
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
   <style>
     * {
       box-sizing: border-box;
@@ -20,11 +28,25 @@
     body {
       margin: 0;
       padding: 20px 16px 40px;
+      /* 아이폰 홈 화면 전체 화면일 때 위쪽 상태 표시줄 자리만큼 띄운다 */
+      padding-top: calc(20px + env(safe-area-inset-top, 0px));
       background: #ffffff;
       color: #111111;
       font-family: sans-serif;
       font-size: 18px;
       line-height: 1.5;
+    }
+
+    /* 상태 표시줄 뒤를 남색으로 (브라우저에서는 높이 0이라 안 보임) */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: #1e2f5e;
+      z-index: 10;
     }
 
     main {
