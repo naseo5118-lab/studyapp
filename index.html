@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공부 수첩</title>
+  <!-- 홈 화면에 추가했을 때 보이는 이름과 색 -->
+  <meta name="apple-mobile-web-app-title" content="공부 수첩">
+  <meta name="application-name" content="공부 수첩">
+  <meta name="theme-color" content="#1a5c2e">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: #ffffff;
+      color: #111111;
+      font-family: sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0 0 20px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin: 0 0 12px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    /* 이번 주 요약 */
+    .summary {
+      border: 2px solid #1a5c2e;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f2f8f3;
+    }
+
+    .summary-label {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .summary-total {
+      font-size: 34px;
+      font-weight: bold;
+      color: #1a5c2e;
+      margin: 4px 0 8px;
+    }
+
+    .summary-days {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    /* 입력칸 */
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 6px;
+    }
+
+    label .hint {
+      font-weight: normal;
+      color: #444444;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 12px;
+      font-size: 20px;
+      color: #111111;
+      background: #ffffff;
+      border: 2px solid #555555;
+      border-radius: 8px;
+    }
+
+    input:focus {
+      outline: 3px solid #1a5c2e;
+      outline-offset: 1px;
+    }
+
+    /* 버튼 */
+    button {
+      min-height: 52px;
+      padding: 10px 16px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-main {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      background: #1a5c2e;
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-sub {
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #555555;
+    }
+
+    /* 최근 기록 목록 */
+    .record-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #cccccc;
+    }
+
+    .record-text {
+      flex: 1;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-delete {
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #a11a1a;
+      border: 2px solid #a11a1a;
+    }
+
+    /* 삭제 확인 */
+    .confirm-box {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #a11a1a;
+      border-radius: 8px;
+      background: #fff5f5;
+    }
+
+    .confirm-question {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #111111;
+    }
+
+    .confirm-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .confirm-buttons button {
+      flex: 1;
+    }
+
+    .btn-danger {
+      background: #a11a1a;
+      color: #ffffff;
+      border: none;
+    }
+
+    /* 화면 안 안내 문구 */
+    .message {
+      margin: 16px 0 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .message.error {
+      color: #8a0f0f;
+      background: #fff0f0;
+      border: 2px solid #a11a1a;
+    }
+
+    .message.success {
+      color: #134a24;
+      background: #eef8f0;
+      border: 2px solid #1a5c2e;
+    }
+
+    .empty-message {
+      margin: 0;
+      padding: 16px;
+      border: 2px dashed #888888;
+      border-radius: 8px;
+      color: #333333;
+    }
+
+    /* 백업·복원 */
+    .backup-help {
+      margin: 0 0 12px;
+      color: #333333;
+    }
+
+    .restore-panel {
+      margin-top: 16px;
+      padding: 14px;
+      border: 2px solid #555555;
+      border-radius: 8px;
+    }
+
+    .restore-panel label {
+      margin-top: 0;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-family: inherit;
+      color: #111111;
+      background: #ffffff;
+      border: 2px solid #555555;
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: 3px solid #1a5c2e;
+      outline-offset: 1px;
+    }
+
+    .restore-confirm-question {
+      margin: 12px 0 10px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .backup-text-box {
+      margin-top: 16px;
+    }
+
+    .backup-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .backup-buttons button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- 1. 제목 -->
+    <h1>나의 공부 수첩</h1>
+
+    <!-- 2. 이번 주 요약 -->
+    <section class="summary">
+      <p class="summary-label">이번 주 공부 시간</p>
+      <p class="summary-total" id="weekTotal">0분</p>
+      <p class="summary-days">기록한 날 <strong id="weekDays">0</strong>일</p>
+    </section>
+
+    <!-- 3. 입력칸 + 4. 저장 버튼 -->
+    <section>
+      <h2>오늘 공부 적기</h2>
+
+      <label for="dateInput">날짜</label>
+      <input type="date" id="dateInput">
+
+      <label for="minutesInput">공부 시간 <span class="hint">(분)</span></label>
+      <input type="text" id="minutesInput" inputmode="numeric" placeholder="예: 30">
+
+      <label for="memoInput">메모 <span class="hint">(안 적어도 돼요, 30자까지)</span></label>
+      <input type="text" id="memoInput" maxlength="30" placeholder="예: 병해충 단원">
+
+      <button type="button" class="btn-main" id="saveButton">저장하기</button>
+      <p class="message" id="saveMessage" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- 5. 최근 기록 목록 -->
+    <section>
+      <h2>최근 기록</h2>
+      <ul class="record-list" id="recordList"></ul>
+      <p class="empty-message" id="emptyMessage">아직 기록이 없어요. 오늘 공부한 시간을 적어 보세요.</p>
+    </section>
+
+    <!-- 6. 백업·복원 -->
+    <section>
+      <h2>백업·복원</h2>
+      <p class="backup-help">백업 글자를 메모장이나 카카오톡 '나에게 보내기'에 붙여 넣어 두면, 나중에 기록을 되살릴 수 있어요.</p>
+      <div class="backup-buttons">
+        <button type="button" class="btn-sub" id="backupButton">백업하기</button>
+        <button type="button" class="btn-sub" id="restoreButton">복원하기</button>
+      </div>
+
+      <!-- 복사가 안 될 때 직접 복사하는 칸 -->
+      <div class="backup-text-box" id="backupTextBox" hidden>
+        <label for="backupText">아래 글자를 길게 눌러 모두 선택한 뒤 복사해 주세요</label>
+        <textarea id="backupText" readonly></textarea>
+      </div>
+
+      <!-- 복원: 붙여 넣는 칸 -->
+      <div class="restore-panel" id="restorePanel" hidden>
+        <label for="restoreText">백업 글자를 여기에 붙여 넣으세요</label>
+        <textarea id="restoreText"></textarea>
+        <div id="restoreStep1" class="backup-buttons" style="margin-top: 12px;">
+          <button type="button" class="btn-main" id="restoreOkButton" style="margin-top: 0;">확인</button>
+          <button type="button" class="btn-sub" id="restoreCancelButton">그만두기</button>
+        </div>
+        <div id="restoreStep2" hidden>
+          <p class="restore-confirm-question" id="restoreQuestion"></p>
+          <div class="confirm-buttons">
+            <button type="button" class="btn-danger" id="restoreReplaceButton">바꾸기</button>
+            <button type="button" class="btn-sub" id="restoreBackButton">그만두기</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="message" id="backupMessage" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+
+  <script>
+    // 휴대폰 지역 시간 기준 오늘 날짜 (YYYY-MM-DD)
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
+    const STORAGE_KEY = 'studyNotebook.records';
+    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+    const dateInput = document.getElementById('dateInput');
+    const minutesInput = document.getElementById('minutesInput');
+    const memoInput = document.getElementById('memoInput');
+    const recordList = document.getElementById('recordList');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const saveMessage = document.getElementById('saveMessage');
+    const weekTotal = document.getElementById('weekTotal');
+    const weekDays = document.getElementById('weekDays');
+
+    // 저장된 기록 불러오기 (없거나 망가졌으면 빈 목록)
+    function loadRecords() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function makeId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    // "2026-12-18" → "12월 18일(금)" (지역 시간 기준)
+    function formatDate(dateString) {
+      const parts = dateString.split('-').map(Number);
+      const date = new Date(parts[0], parts[1] - 1, parts[2]);
+      return (date.getMonth() + 1) + '월 ' + date.getDate() + '일(' + WEEKDAYS[date.getDay()] + ')';
+    }
+
+    // 최근 기록 목록 그리기 (최근 날짜가 위로, 같은 날은 나중에 적은 것이 위로)
+    function renderList() {
+      const records = loadRecords().map(function (r, i) { return { r: r, i: i }; });
+      records.sort(function (a, b) {
+        if (a.r.date !== b.r.date) return a.r.date < b.r.date ? 1 : -1;
+        return b.i - a.i;
+      });
+
+      recordList.innerHTML = '';
+      records.forEach(function (item) {
+        const record = item.r;
+        const li = document.createElement('li');
+        li.className = 'record-item';
+        li.dataset.id = record.id;
+
+        const text = document.createElement('span');
+        text.className = 'record-text';
+        let line = formatDate(record.date) + ' · ' + record.minutes + '분';
+        if (record.memo) line += ' · ' + record.memo;
+        text.textContent = line;
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-delete';
+        del.textContent = '삭제';
+        del.addEventListener('click', function () {
+          askDelete(record.id);
+        });
+
+        li.appendChild(text);
+        li.appendChild(del);
+        recordList.appendChild(li);
+      });
+
+      emptyMessage.hidden = records.length > 0;
+      renderSummary();
+    }
+
+    // Date → "YYYY-MM-DD" (지역 시간 기준)
+    function toDateString(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
+    // 이번 주 월요일과 일요일 날짜 (지역 시간 기준)
+    function getThisWeekRange() {
+      const now = new Date();
+      const daysFromMonday = (now.getDay() + 6) % 7; // 월=0 … 일=6
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysFromMonday);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      return { start: toDateString(monday), end: toDateString(sunday) };
+    }
+
+    // 분 → "30분" 또는 "1시간 30분"
+    function formatMinutes(total) {
+      if (total < 60) return total + '분';
+      return Math.floor(total / 60) + '시간 ' + (total % 60) + '분';
+    }
+
+    // 이번 주 요약 그리기
+    function renderSummary() {
+      const week = getThisWeekRange();
+      const thisWeek = loadRecords().filter(function (r) {
+        return r.date >= week.start && r.date <= week.end;
+      });
+
+      let total = 0;
+      const days = {};
+      thisWeek.forEach(function (r) {
+        total += Number(r.minutes) || 0;
+        days[r.date] = true;
+      });
+
+      weekTotal.textContent = formatMinutes(total);
+      weekDays.textContent = Object.keys(days).length;
+    }
+
+    // 기록 줄 안에서 "이 기록을 지울까요?" 묻기
+    function askDelete(id) {
+      renderList(); // 다른 줄에 열린 질문은 닫는다
+      const rows = Array.prototype.slice.call(recordList.querySelectorAll('.record-item'));
+      const row = rows.find(function (r) { return r.dataset.id === id; });
+      if (!row) return;
+
+      const lineText = row.querySelector('.record-text').textContent;
+      row.innerHTML = '';
+
+      const box = document.createElement('div');
+      box.className = 'confirm-box';
+
+      const line = document.createElement('p');
+      line.style.margin = '0 0 6px';
+      line.textContent = lineText;
+
+      const question = document.createElement('p');
+      question.className = 'confirm-question';
+      question.textContent = '이 기록을 지울까요?';
+
+      const buttons = document.createElement('div');
+      buttons.className = 'confirm-buttons';
+
+      const yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'btn-danger';
+      yes.textContent = '지우기';
+      yes.addEventListener('click', function () {
+        deleteRecord(id);
+      });
+
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn-sub';
+      no.textContent = '그만두기';
+      no.addEventListener('click', renderList);
+
+      buttons.appendChild(yes);
+      buttons.appendChild(no);
+      box.appendChild(line);
+      box.appendChild(question);
+      box.appendChild(buttons);
+      row.appendChild(box);
+      no.focus();
+    }
+
+    function deleteRecord(id) {
+      const records = loadRecords().filter(function (r) { return r.id !== id; });
+      saveRecords(records);
+      renderList();
+    }
+
+    // 저장하기
+    let messageTimer = null;
+
+    // 화면 안에 안내 문구 보여 주기 (성공은 2초 뒤 사라짐)
+    function showMessage(text, type) {
+      clearTimeout(messageTimer);
+      saveMessage.textContent = text;
+      saveMessage.className = 'message ' + type;
+      saveMessage.hidden = false;
+      if (type === 'success') {
+        messageTimer = setTimeout(hideMessage, 2000);
+      }
+    }
+
+    function hideMessage() {
+      clearTimeout(messageTimer);
+      saveMessage.hidden = true;
+      saveMessage.textContent = '';
+    }
+
+    // 공부 시간 확인: 문제가 있으면 안내 문구, 없으면 빈 글자
+    function checkMinutes(value) {
+      if (value === '') return '공부 시간을 적어 주세요';
+      if (!/^-?[0-9]+$/.test(value)) return '숫자만 적어 주세요';
+      const n = Number(value);
+      if (n < 1 || n > 600) return '1분부터 600분까지 적을 수 있어요';
+      return '';
+    }
+
+    function handleSave() {
+      const value = minutesInput.value.trim();
+      const problem = checkMinutes(value);
+      if (problem) {
+        showMessage(problem, 'error');
+        minutesInput.focus();
+        return;
+      }
+      const minutes = Number(value);
+
+      const records = loadRecords();
+      records.push({
+        id: makeId(),
+        date: dateInput.value || getTodayString(),
+        minutes: minutes,
+        memo: memoInput.value.trim().slice(0, 30)
+      });
+      saveRecords(records);
+
+      // 입력칸 비우기 (날짜는 오늘로)
+      dateInput.value = getTodayString();
+      minutesInput.value = '';
+      memoInput.value = '';
+
+      renderList();
+      showMessage('저장했어요', 'success');
+    }
+
+    // 메모는 30자까지만 (한글 입력 중에도 넘치지 않게)
+    function limitMemo() {
+      if (memoInput.value.length > 30) {
+        memoInput.value = memoInput.value.slice(0, 30);
+      }
+    }
+    memoInput.addEventListener('input', function (e) {
+      if (!e.isComposing) limitMemo();
+    });
+    memoInput.addEventListener('compositionend', limitMemo);
+
+    // 공부 시간을 다시 적기 시작하면 오류 안내는 닫는다
+    minutesInput.addEventListener('input', function () {
+      if (saveMessage.classList.contains('error')) hideMessage();
+    });
+
+    document.getElementById('saveButton').addEventListener('click', handleSave);
+
+    // ===== 백업·복원 =====
+    const BACKUP_APP_NAME = 'studyNotebook';
+    const backupMessage = document.getElementById('backupMessage');
+    const backupTextBox = document.getElementById('backupTextBox');
+    const backupText = document.getElementById('backupText');
+    const restorePanel = document.getElementById('restorePanel');
+    const restoreText = document.getElementById('restoreText');
+    const restoreStep1 = document.getElementById('restoreStep1');
+    const restoreStep2 = document.getElementById('restoreStep2');
+    const restoreQuestion = document.getElementById('restoreQuestion');
+    let backupTimer = null;
+    let pendingRestore = null;
+
+    function showBackupMessage(text, type) {
+      clearTimeout(backupTimer);
+      backupMessage.textContent = text;
+      backupMessage.className = 'message ' + type;
+      backupMessage.hidden = false;
+      if (type === 'success') {
+        backupTimer = setTimeout(hideBackupMessage, 2000);
+      }
+    }
+
+    function hideBackupMessage() {
+      clearTimeout(backupTimer);
+      backupMessage.hidden = true;
+      backupMessage.textContent = '';
+    }
+
+    // 예전 방식 복사 (주소창이 https가 아닐 때 등)
+    function copyByTextarea(text) {
+      backupText.value = text;
+      backupTextBox.hidden = false;
+      backupText.focus();
+      backupText.select();
+      backupText.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      return ok;
+    }
+
+    function handleBackup() {
+      closeRestore();
+      backupTextBox.hidden = true;
+      const records = loadRecords();
+      if (records.length === 0) {
+        showBackupMessage('아직 백업할 기록이 없어요', 'error');
+        return;
+      }
+      const text = JSON.stringify({ app: BACKUP_APP_NAME, records: records });
+
+      function done() {
+        backupTextBox.hidden = true;
+        showBackupMessage('백업 글자를 복사했어요. 메모장이나 카카오톡에 붙여 넣어 두세요.', 'success');
+      }
+      function failed() {
+        if (copyByTextarea(text)) {
+          done();
+        } else {
+          clearTimeout(backupTimer);
+          backupMessage.hidden = true;
+        }
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, failed);
+      } else {
+        failed();
+      }
+    }
+
+    // 날짜 글자가 진짜 있는 날짜인지 (예: 2026-02-30은 안 됨)
+    function isRealDate(value) {
+      if (typeof value !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+      const parts = value.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.getFullYear() === parts[0] && d.getMonth() === parts[1] - 1 && d.getDate() === parts[2];
+    }
+
+    // 백업 글자 확인: 올바르면 기록 목록, 아니면 null
+    function parseBackup(text) {
+      let data;
+      try {
+        data = JSON.parse(text.trim());
+      } catch (e) {
+        return null;
+      }
+      if (!data || data.app !== BACKUP_APP_NAME || !Array.isArray(data.records) || data.records.length === 0) {
+        return null;
+      }
+      const seen = {};
+      const result = [];
+      for (let i = 0; i < data.records.length; i++) {
+        const r = data.records[i];
+        if (!r || typeof r !== 'object') return null;
+        if (typeof r.id !== 'string' || r.id === '' || seen[r.id]) return null;
+        if (!isRealDate(r.date)) return null;
+        if (!Number.isInteger(r.minutes) || r.minutes < 1 || r.minutes > 600) return null;
+        const memo = r.memo === undefined ? '' : r.memo;
+        if (typeof memo !== 'string' || memo.length > 30) return null;
+        seen[r.id] = true;
+        result.push({ id: r.id, date: r.date, minutes: r.minutes, memo: memo });
+      }
+      return result;
+    }
+
+    function openRestore() {
+      hideBackupMessage();
+      backupTextBox.hidden = true;
+      restoreText.value = '';
+      restoreStep1.hidden = false;
+      restoreStep2.hidden = true;
+      pendingRestore = null;
+      restorePanel.hidden = false;
+      restoreText.focus();
+    }
+
+    function closeRestore() {
+      restorePanel.hidden = true;
+      restoreText.value = '';
+      pendingRestore = null;
+    }
+
+    function finishRestore(records) {
+      saveRecords(records);
+      closeRestore();
+      renderList();
+      showBackupMessage('기록을 되살렸어요', 'success');
+    }
+
+    function handleRestoreOk() {
+      const records = parseBackup(restoreText.value);
+      if (!records) {
+        showBackupMessage('백업 글자가 올바르지 않아요', 'error');
+        return;
+      }
+      hideBackupMessage();
+      const current = loadRecords();
+      if (current.length === 0) {
+        finishRestore(records);
+        return;
+      }
+      // 지금 기록이 있으면 한 번 더 묻는다
+      pendingRestore = records;
+      restoreQuestion.textContent = '지금 있는 기록 ' + current.length + '건이 백업 기록 ' + records.length + '건으로 바뀌어요. 바꿀까요?';
+      restoreStep1.hidden = true;
+      restoreStep2.hidden = false;
+    }
+
+    document.getElementById('backupButton').addEventListener('click', handleBackup);
+    document.getElementById('restoreButton').addEventListener('click', openRestore);
+    document.getElementById('restoreOkButton').addEventListener('click', handleRestoreOk);
+    document.getElementById('restoreCancelButton').addEventListener('click', function () {
+      closeRestore();
+      hideBackupMessage();
+    });
+    document.getElementById('restoreReplaceButton').addEventListener('click', function () {
+      if (pendingRestore) finishRestore(pendingRestore);
+    });
+    document.getElementById('restoreBackButton').addEventListener('click', function () {
+      closeRestore();
+      hideBackupMessage();
+    });
+    restoreText.addEventListener('input', function () {
+      if (backupMessage.classList.contains('error')) hideBackupMessage();
+    });
+
+    // 처음 열었을 때
+    dateInput.value = getTodayString();
+    renderList();
+  </script>
+</body>
+</html>
